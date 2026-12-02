@@ -21,9 +21,25 @@ const reservedFields = new Set([
   "ISACTIVEENTITY", "HASACTIVEENTITY", "HASDRAFTENTITY",
   "DRAFTADMINISTRATIVEDATA", "DRAFTADMINISTRATIVEDATAUUID", "SIBLINGENTITY",
 ]);
-const templateNames = [
-  "rap-business-object", "rap-list-report", "rap-object-page",
-  "rap-overview-page", "rap-analytical-page",
+const templateGroups = [
+  {
+    names: [
+      "rap-business-object", "rap-list-report", "rap-object-page",
+      "rap-overview-page", "rap-analytical-page",
+    ],
+    references: ["../../docs/generation-contract.md", "../../rap-project.json"],
+    skill: "sap-rap-development",
+  },
+  {
+    names: ["abap-alv-report", "abap-file-upload"],
+    references: ["../../docs/abap-report-contract.md"],
+    skill: "sap-abap-development",
+  },
+  {
+    names: ["abap-mcp-capabilities"],
+    references: ["../../docs/adt-mcp-capabilities.md"],
+    skill: "sap-adt-mcp",
+  },
 ];
 
 function duplicates(values) {
@@ -259,24 +275,26 @@ function frontmatter(markdown) {
 
 export function validateRepository(root = repositoryRoot) {
   const errors = [];
-  for (const name of templateNames) {
-    const file = resolve(root, ".github", "prompts", `${name}.prompt.md`);
-    if (!existsSync(file)) {
-      errors.push(`missing template ${name}`);
-      continue;
+  for (const group of templateGroups) {
+    for (const name of group.names) {
+      const file = resolve(root, ".github", "prompts", `${name}.prompt.md`);
+      if (!existsSync(file)) {
+        errors.push(`missing template ${name}`);
+        continue;
+      }
+      const markdown = readFileSync(file, "utf8");
+      const header = frontmatter(markdown);
+      if (header.name !== name || header.agent !== "agent" || !header.description) errors.push(`${name}: invalid prompt frontmatter`);
+      for (const reference of group.references) {
+        if (!markdown.includes(`](${reference})`)) errors.push(`${name}: missing shared reference ${reference}`);
+      }
     }
-    const markdown = readFileSync(file, "utf8");
-    const header = frontmatter(markdown);
-    if (header.name !== name || header.agent !== "agent" || !header.description) errors.push(`${name}: invalid prompt frontmatter`);
-    for (const reference of ["../../docs/generation-contract.md", "../../rap-project.json"]) {
-      if (!markdown.includes(`](${reference})`)) errors.push(`${name}: missing shared reference ${reference}`);
+    const skill = resolve(root, ".github", "skills", group.skill, "SKILL.md");
+    if (!existsSync(skill)) errors.push(`missing ${group.skill} skill`);
+    else {
+      const header = frontmatter(readFileSync(skill, "utf8"));
+      if (header.name !== group.skill || !header.description) errors.push(`invalid ${group.skill} skill frontmatter`);
     }
-  }
-  const skill = resolve(root, ".github", "skills", "sap-rap-development", "SKILL.md");
-  if (!existsSync(skill)) errors.push("missing sap-rap-development skill");
-  else {
-    const header = frontmatter(readFileSync(skill, "utf8"));
-    if (header.name !== "sap-rap-development" || !header.description) errors.push("invalid skill frontmatter");
   }
   for (const file of markdownFiles(root)) {
     errors.push(...validateMarkdownLinks(file, readFileSync(file, "utf8"), root));
@@ -300,7 +318,7 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  process.stdout.write(`Validated ${relative(repositoryRoot, configPath)}; five prompts, skill metadata, and local Markdown links are consistent.\n`);
+  process.stdout.write(`Validated ${relative(repositoryRoot, configPath)}; RAP/classic/MCP prompt contracts, skill metadata, and local Markdown links are consistent.\n`);
   if (values.fixtures) process.stdout.write("Fixture records match configured business-field constraints.\n");
   process.stdout.write("SAP activation, generated application builds, and live UI behavior were not tested by this check.\n");
 }

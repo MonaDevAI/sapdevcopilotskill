@@ -47,17 +47,27 @@ Updated GitHub Copilot for Eclipse supports `.github/skills` and `.github/prompt
 
 Import this repository using **File > Import > Git > Projects from Git > Clone URI**, clone `main` outside the workspace, and choose **Import as General Project** with the repository root selected. No individual prompt files need to be copied.
 
-In **Preferences > GitHub Copilot > Custom Instructions**, choose **Referenced projects** to load instructions only for projects referenced in chat, or **All projects** when that is intentional. Reference the selected project configuration, type `/`, and select **sap-rap-development** or the relevant `rap-*` prompt. These are Eclipse chat choices, not terminal commands.
+In **Preferences > GitHub Copilot > Custom Instructions**, choose **Referenced projects** to load instructions only for projects referenced in chat, or **All projects** when that is intentional. Reference the selected project configuration or classic request brief, type `/`, and select **sap-rap-development** / a `rap-*` prompt, or **sap-abap-development** / an `abap-*` prompt. These are Eclipse chat choices, not terminal commands.
+
+Custom slash commands are optional. For inspection, extensions, checks, and troubleshooting, use the [existing-tool scenario requests](mcp-scenarios.md) in ordinary Copilot chat. Start with read-only tool/project discovery; Copilot should invoke the actual tools exposed by your ADT server, not invented command names. Terminal/CLI MCP management commands are not Eclipse connection instructions.
+
+For **all available tools and their usage**, select `sap-adt-mcp` or `abap-mcp-capabilities`, or paste the discovery request from the [capability catalog](adt-mcp-capabilities.md). This inventories actual server metadata without running SAP operations. No RAP JSON or classic request brief is required for tool discovery; partial client visibility must be reported rather than called a complete inventory.
 
 The [Equipment Request Hub showcase](../examples/equipment-request-hub/README.md) supplies three RAP-focused examples: transactional preview, overview backend preparation, and analytics service/annotations. Use its configuration path explicitly instead of the root purchase-order configuration. Full overview/analytical frontend apps are outside scope, not automatic ADT preview outputs.
+
+### Classic ALV reports and file uploads
+
+Use the [sap-abap-development skill](../.github/skills/sap-abap-development/SKILL.md) with `abap-alv-report` or `abap-file-upload` for compatible standard-ABAP packages. Follow the [classic ABAP contract](abap-report-contract.md) and [worked requests](../examples/classic-abap/README.md). Provide a request brief rather than editing the RAP JSON model.
+
+The same ADT MCP connection is used, but the available report creation, checks, GUI execution, and file-access capabilities must be discovered separately. Uploads default to validate-only/simulation; actual business posting requires a specified supported API and transaction rules. XLSX needs a verified parser. MCP activation alone does not demonstrate SAP GUI/ALV display, file transfer, or business posting.
 
 ### Older clients or unavailable prompt discovery
 
 Use the editor's supported file-attachment/context mechanism to supply:
 
 1. The chosen file from `.github/prompts`.
-2. `docs/generation-contract.md`.
-3. Your `rap-project.json`.
+2. `docs/generation-contract.md` for RAP, or `docs/abap-report-contract.md` for classic reports/uploads.
+3. Your `rap-project.json` for RAP, or the classic request brief.
 
 Ask Copilot to follow the attached prompt/contract, read linked prerequisites, and use ABAP MCP in connected mode to create and activate the requested SAP objects. If the client cannot read links, attach prerequisite templates too. If it cannot use MCP tools, it cannot complete connected development; suggested source alone is not that outcome.
 
@@ -68,13 +78,13 @@ Ask Copilot to follow the attached prompt/contract, read linked prerequisites, a
 3. Configure the project's allowed access and the packages allowed for editing. Native object/file editing may require a separate ADT setting.
 4. Connect your Copilot client's MCP integration to the exact endpoint and authentication details shown by your ADT installation. Store the generated token in secure client settings, not this repository.
 5. Keep Eclipse and the relevant ABAP project connected. Verify that Copilot can discover the selected project and list available tools/generators.
-6. Configure the real ADT project, package, transport request/task, and package-compatible ABAP language version in the selected project configuration; set `target.mode` to `connected`. An explicit connected creation request can instead select the effective mode without changing the saved sample, but unresolved target details still must be discovered/confirmed and validated before writes.
+6. Resolve the real ADT project, package, transport request/task, and package-compatible ABAP language version. For RAP, configure them in the selected JSON and set `target.mode` to `connected`; an explicit connected creation request can instead select effective mode without changing the saved sample. For classic ALV/uploads, supply them in the request brief and require a compatible standard-ABAP package. Unresolved target details must be discovered/confirmed and validated before writes.
 
 For Eclipse Copilot, its client-side MCP configuration is under **Preferences > GitHub Copilot > MCP** (also accessible through chat's **Configure Tools** action). This is separate from **ABAP Development > MCP Server**. Use the actual ADT server endpoint/authentication requirements, not the GitHub MCP server URL or a GitHub PAT.
 
 Enabling Eclipse's server and enabling an MCP client are separate steps. Available tools, licensing, experimental-feature restrictions, SAP release support, and permissions depend on your installation. Follow the linked SAP documentation rather than assuming a tool name, port, or capability.
 
-After discovery, Copilot must invoke actual MCP creation/update/generator operations, activate dependencies in SAP, inspect diagnostics, and read back object contents/state. Verify the real service definition/binding, metadata, and supported preview/publication. Unavailable operations remain explicit blockers/manual steps. A local `backend` folder or a list of planned objects does not complete this workflow.
+After discovery, Copilot must invoke actual MCP creation/update/generator operations, activate dependencies in SAP, inspect diagnostics, and read back object contents/state. For RAP, verify the real service definition/binding, metadata, and supported preview/publication. For classic programs, verify source/activation and report runtime/GUI/file checks separately. Unavailable operations remain explicit blockers/manual steps. A local source folder or a list of planned objects does not complete this workflow.
 
 For classic private-edition/on-premise packages, confirm `standard` language compatibility; use `cloud` only where the actual package supports it. Do not infer this from `$TMP` or deployment type.
 
@@ -104,7 +114,7 @@ For a new application, use GitHub's **Use this template** button or clone this r
 
 For an existing SAP backend/package, you can still work from this clone: set its target project/package, and ask Copilot to inspect and extend the existing objects. A local clone does not require creating a new SAP package.
 
-To keep prompts inside an existing local code repository instead, copy the five prompt files, the complete skill folder, `docs`, the configuration, and its schema while preserving relative paths. Merge repository instructions rather than overwriting existing ones.
+To keep prompts inside an existing local code repository instead, copy the selected prompt files, their complete skill folders, and linked contracts/examples while preserving relative paths. For RAP, also include the project configuration and schema; classic reports/uploads use a request brief instead. Merge repository instructions rather than overwriting existing ones.
 
 If you choose to use the optional automated checker, it additionally needs `scripts/validate.mjs` and the Ajv development dependency. Do not overwrite another application's `package.json`; integrate that check into its existing tooling if needed. The prompts must inspect the configuration directly when the automated checker is unavailable, without requiring npm setup solely for ABAP generation.
 

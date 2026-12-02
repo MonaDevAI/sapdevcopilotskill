@@ -1,0 +1,6 @@
+RequestId,Description,Quantity,Unit
+REQ-0001,Keyboard,2,EA
+REQ-0002,"Mouse, wireless",1,EA
+REQ-0003,Monitor,0,EA
+REQ-0001,Duplicate request,1,EA
+REQ-0004,Missing quantity,,EA

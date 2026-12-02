@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import test from "node:test";
 import { validateFixture, validateMarkdownLinks, validateProject, validateRepository } from "../scripts/validate.mjs";
 
@@ -13,6 +13,68 @@ const fresh = () => structuredClone(example);
 test("the complete example and repository validate", () => {
   assert.deepEqual(validateProject(fresh()), []);
   assert.deepEqual(validateRepository(), []);
+});
+
+test("classic and MCP prompts and skills require their own metadata and contracts", () => {
+  const root = mkdtempSync(join(tmpdir(), "sap-classic-prompts-"));
+  try {
+    cpSync(new URL("../", import.meta.url), root, {
+      recursive: true,
+      filter: (source) => ![".git", "node_modules", "generated"].includes(basename(source)),
+    });
+    assert.deepEqual(validateRepository(root), []);
+    const mutations = [
+      {
+        file: ".github/prompts/abap-alv-report.prompt.md",
+        change: null,
+        expected: /missing template abap-alv-report/,
+      },
+      {
+        file: ".github/prompts/abap-file-upload.prompt.md",
+        change: (source) => source.replace("agent: agent", "agent: ask"),
+        expected: /abap-file-upload: invalid prompt frontmatter/,
+      },
+      {
+        file: ".github/prompts/abap-file-upload.prompt.md",
+        change: (source) => source.replace("../../docs/abap-report-contract.md", "../../docs/generation-contract.md"),
+        expected: /abap-file-upload: missing shared reference .*abap-report-contract\.md/,
+      },
+      {
+        file: ".github/skills/sap-abap-development/SKILL.md",
+        change: (source) => source.replace("name: sap-abap-development", "name: wrong-skill"),
+        expected: /invalid sap-abap-development skill frontmatter/,
+      },
+      {
+        file: ".github/prompts/abap-mcp-capabilities.prompt.md",
+        change: null,
+        expected: /missing template abap-mcp-capabilities/,
+      },
+      {
+        file: ".github/prompts/abap-mcp-capabilities.prompt.md",
+        change: (source) => source.replace("../../docs/adt-mcp-capabilities.md", "../../docs/abap-report-contract.md"),
+        expected: /abap-mcp-capabilities: missing shared reference .*adt-mcp-capabilities\.md/,
+      },
+      {
+        file: ".github/skills/sap-adt-mcp/SKILL.md",
+        change: (source) => source.replace("name: sap-adt-mcp", "name: wrong-skill"),
+        expected: /invalid sap-adt-mcp skill frontmatter/,
+      },
+    ];
+    for (const mutation of mutations) {
+      const file = join(root, mutation.file);
+      const original = readFileSync(file, "utf8");
+      try {
+        if (mutation.change) writeFileSync(file, mutation.change(original));
+        else rmSync(file);
+        assert.match(validateRepository(root).join("\n"), mutation.expected);
+      } finally {
+        writeFileSync(file, original);
+      }
+    }
+    assert.deepEqual(validateRepository(root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("both bundled configurations and their synthetic fixture records validate", () => {

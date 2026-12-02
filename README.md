@@ -1,6 +1,6 @@
 # sapdevcopilotskill
 
-**ABAP RAP development prompts for GitHub Copilot and ABAP MCP.**
+**ABAP RAP, ALV-report, and file-upload prompts for GitHub Copilot and ABAP MCP.**
 
 Develop managed, draft-enabled RAP business objects directly in SAP: persistence tables, CDS view entities, behavior definitions and implementations, metadata extensions, and OData V4 UI services. Use the prompts with connected ABAP/ADT MCP to create, activate, and check these objects in your development package.
 
@@ -18,7 +18,37 @@ This is a prompt library, not a generator executable or an SAP product. Markdown
 
 Annotation and analytical-service prompts reuse a compatible RAP business object or create missing prerequisites first. Running multiple prompts for the same configuration must reuse objects, not create duplicate business objects.
 
-Scope is ABAP RAP development and supported ADT service preview, as defined in the [generation contract](docs/generation-contract.md). Overview data services and analytical annotations do not by themselves create a complete dashboard or analytical UI.
+These RAP prompts cover ABAP RAP development and supported ADT service preview, as defined in the [generation contract](docs/generation-contract.md). Overview data services and analytical annotations do not by themselves create a complete dashboard or analytical UI.
+
+## Classic ALV reports and file uploads
+
+Use the separate [sap-abap-development skill](.github/skills/sap-abap-development/SKILL.md) for classic executable reports in compatible **standard-ABAP** packages:
+
+| Prompt | Deliverables |
+| --- | --- |
+| [ALV report](.github/prompts/abap-alv-report.prompt.md) | Bounded selection, read-only SALV display, meaningful column metadata, activation, and scope-appropriate checks |
+| [File upload](.github/prompts/abap-file-upload.prompt.md) | CSV or supported XLSX input, explicit mapping, validation, duplicate handling, simulation, and optional explicitly specified business-API posting |
+
+Follow the [classic ABAP contract](docs/abap-report-contract.md) and [worked requests/CSV fixture](examples/classic-abap/README.md). These workflows use a request brief, not `rap-project.json`; the RAP configuration/schema are unchanged. Uploads default to validate-only/simulation. Actual posting needs a supported API, mapping, transaction rules, and authorized test scope.
+
+In supporting Eclipse clients, select `sap-abap-development`, `abap-alv-report`, or `abap-file-upload` from the chat `/` picker, or attach their files and contract. Actual MCP tools and release support must be discovered. Traditional ALV/SAP GUI patterns are not universally available in ABAP Cloud, and activation through MCP does not prove SAP GUI display or file-upload execution. XLSX needs a verified compatible parser; no parser or generated SAP program is bundled here.
+
+## More scenarios with existing ADT MCP tools
+
+For an all-tools inventory, select **sap-adt-mcp** or **abap-mcp-capabilities** in a supporting Eclipse chat `/` picker, or use ordinary chat. The [capability and usage catalog](docs/adt-mcp-capabilities.md) covers discovery, sources/dependencies, generators, editing, activation, checks, services, diagnostics, data reads, and transports. Its inventory workflow records every tool actually exposed by your installed server, with exact inputs and copyable usage. It reports partial discovery rather than claiming that every listed SAP feature is available.
+
+In Eclipse, you can ask Copilot to use the connected server's tools directly; no additional slash command is required. The [ADT MCP scenario guide](docs/mcp-scenarios.md) provides eight copyable chat requests:
+
+1. Discover actual tools and the SAP target, read-only.
+2. Inspect an existing RAP business object.
+3. Extend an existing BO with a field.
+4. Add or correct fixed-value helps and server validation.
+5. Run available ATC and focused ABAP Unit checks.
+6. Diagnose and repair introduced activation errors.
+7. Check real OData metadata, capabilities, and ADT preview.
+8. Review transport membership without releasing it.
+
+The guide discovers actual tool names/schemas instead of assuming a particular server's commands. Read-only inspection does not authorize creation, activation, publication, or business-data writes. Unavailable capabilities remain explicit blockers; these are scenario instructions, not SAP-validated executions.
 
 ## Three-example showcase
 
@@ -174,12 +204,13 @@ Do not commit passwords, MCP tokens, destinations containing credentials, or aut
 
 ## Contents
 
-- `.github/prompts`: the five generation templates.
-- `.github/skills/sap-rap-development`: a skill entry point that selects a template.
-- `docs`: shared generation rules, editor setup, and official references.
+- `.github/prompts`: five RAP templates, two classic ALV/upload templates, and an ADT MCP inventory prompt.
+- `.github/skills`: separate RAP, classic ABAP, and ADT MCP discovery entry points.
+- `docs`: RAP/classic contracts, MCP capability/usage catalog and scenarios, editor setup, and official references.
 - `rap-project.json`: the single editable configuration and purchase-order example.
 - `rap-project.schema.json`: the configuration contract.
 - `examples/equipment-request-hub`: three RAP showcase walkthroughs, shared configuration, and fixtures.
+- `examples/classic-abap`: ALV/upload request briefs and a synthetic CSV fixture.
 - `scripts` and `tests`: repository/configuration checks and focused regression tests.
 
 See [official references](docs/references.md) for SAP RAP, ADT MCP, Fiori elements, and Copilot documentation. MIT licensed; not affiliated with or endorsed by SAP or GitHub.
