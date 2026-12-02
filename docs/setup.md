@@ -51,6 +51,8 @@ In **Preferences > GitHub Copilot > Custom Instructions**, choose **Referenced p
 
 Custom slash commands are optional. For inspection, extensions, checks, and troubleshooting, use the [existing-tool scenario requests](mcp-scenarios.md) in ordinary Copilot chat. Start with read-only tool/project discovery; Copilot should invoke the actual tools exposed by your ADT server, not invented command names. Terminal/CLI MCP management commands are not Eclipse connection instructions.
 
+For **all available tools and their usage**, select `sap-adt-mcp` or `abap-mcp-capabilities`, or paste the discovery request from the [capability catalog](adt-mcp-capabilities.md). This inventories actual server metadata without running SAP operations. No RAP JSON or classic request brief is required for tool discovery; partial client visibility must be reported rather than called a complete inventory.
+
 The [Equipment Request Hub showcase](../examples/equipment-request-hub/README.md) supplies three RAP-focused examples: transactional preview, overview backend preparation, and analytics service/annotations. Use its configuration path explicitly instead of the root purchase-order configuration. Full overview/analytical frontend apps are outside scope, not automatic ADT preview outputs.
 
 ### Classic ALV reports and file uploads

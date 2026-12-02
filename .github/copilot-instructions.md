@@ -11,6 +11,7 @@ This repository contains GitHub Copilot prompts for ABAP RAP development and cla
 - Classic uploads default to simulation/validate-only. Actual posting requires an explicitly specified supported business API and transaction policy; never update standard SAP tables directly. Activation does not prove SAP GUI display, file upload, or business posting.
 - Never claim SAP activation, service publication, or browser validation without actual tool evidence.
 - Discover MCP capabilities at runtime. Do not assume one server's tool names or schemas apply to another.
+- All-tools requests use `sap-adt-mcp`, `abap-mcp-capabilities`, and `docs/adt-mcp-capabilities.md`. Inventory every exposed origin/name pair and schema using complete discovery when possible; label partial visibility explicitly. Metadata discovery does not authorize SAP operations, require RAP/classic inputs, or prove successful execution.
 - Keep credentials, MCP tokens, and authenticated test state out of version control.
 - Avoid release-specific SAP syntax unless the target release or official documentation supports it.
 - Put related validator regression tests together in `tests/validate.test.mjs`.

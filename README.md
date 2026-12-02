@@ -35,6 +35,8 @@ In supporting Eclipse clients, select `sap-abap-development`, `abap-alv-report`,
 
 ## More scenarios with existing ADT MCP tools
 
+For an all-tools inventory, select **sap-adt-mcp** or **abap-mcp-capabilities** in a supporting Eclipse chat `/` picker, or use ordinary chat. The [capability and usage catalog](docs/adt-mcp-capabilities.md) covers discovery, sources/dependencies, generators, editing, activation, checks, services, diagnostics, data reads, and transports. Its inventory workflow records every tool actually exposed by your installed server, with exact inputs and copyable usage. It reports partial discovery rather than claiming that every listed SAP feature is available.
+
 In Eclipse, you can ask Copilot to use the connected server's tools directly; no additional slash command is required. The [ADT MCP scenario guide](docs/mcp-scenarios.md) provides eight copyable chat requests:
 
 1. Discover actual tools and the SAP target, read-only.
@@ -202,9 +204,9 @@ Do not commit passwords, MCP tokens, destinations containing credentials, or aut
 
 ## Contents
 
-- `.github/prompts`: five RAP templates and two classic ALV/upload templates.
-- `.github/skills`: separate RAP and classic ABAP skill entry points.
-- `docs`: RAP/classic contracts, MCP scenarios, editor setup, and official references.
+- `.github/prompts`: five RAP templates, two classic ALV/upload templates, and an ADT MCP inventory prompt.
+- `.github/skills`: separate RAP, classic ABAP, and ADT MCP discovery entry points.
+- `docs`: RAP/classic contracts, MCP capability/usage catalog and scenarios, editor setup, and official references.
 - `rap-project.json`: the single editable configuration and purchase-order example.
 - `rap-project.schema.json`: the configuration contract.
 - `examples/equipment-request-hub`: three RAP showcase walkthroughs, shared configuration, and fixtures.

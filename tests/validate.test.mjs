@@ -15,7 +15,7 @@ test("the complete example and repository validate", () => {
   assert.deepEqual(validateRepository(), []);
 });
 
-test("classic prompts and skill require their own metadata and report contract", () => {
+test("classic and MCP prompts and skills require their own metadata and contracts", () => {
   const root = mkdtempSync(join(tmpdir(), "sap-classic-prompts-"));
   try {
     cpSync(new URL("../", import.meta.url), root, {
@@ -43,6 +43,21 @@ test("classic prompts and skill require their own metadata and report contract",
         file: ".github/skills/sap-abap-development/SKILL.md",
         change: (source) => source.replace("name: sap-abap-development", "name: wrong-skill"),
         expected: /invalid sap-abap-development skill frontmatter/,
+      },
+      {
+        file: ".github/prompts/abap-mcp-capabilities.prompt.md",
+        change: null,
+        expected: /missing template abap-mcp-capabilities/,
+      },
+      {
+        file: ".github/prompts/abap-mcp-capabilities.prompt.md",
+        change: (source) => source.replace("../../docs/adt-mcp-capabilities.md", "../../docs/abap-report-contract.md"),
+        expected: /abap-mcp-capabilities: missing shared reference .*adt-mcp-capabilities\.md/,
+      },
+      {
+        file: ".github/skills/sap-adt-mcp/SKILL.md",
+        change: (source) => source.replace("name: sap-adt-mcp", "name: wrong-skill"),
+        expected: /invalid sap-adt-mcp skill frontmatter/,
       },
     ];
     for (const mutation of mutations) {

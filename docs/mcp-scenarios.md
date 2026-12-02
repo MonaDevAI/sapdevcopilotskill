@@ -6,6 +6,8 @@ Complete the [Eclipse MCP setup](setup.md#connected-generation-through-eclipse-a
 
 Tool names, schemas, generators, and permissions depend on the installed server. Discover them before use; a capability listed below is a requirement to check, not a promise that every ADT server implements it. When a capability is unavailable, report the exact missing operation and any supported ADT manual step. Do not invent a tool call or substitute local files for a connected result.
 
+For a complete inventory of every exposed tool, not just the RAP scenarios below, use the [capability and usage catalog](adt-mcp-capabilities.md) and its `sap-adt-mcp` discovery skill. It records exact schemas/usage and explicitly labels partial enumeration.
+
 ## 1. Discover tools and the SAP target
 
 Start with this read-only request:

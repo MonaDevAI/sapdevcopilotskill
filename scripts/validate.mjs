@@ -35,6 +35,11 @@ const templateGroups = [
     references: ["../../docs/abap-report-contract.md"],
     skill: "sap-abap-development",
   },
+  {
+    names: ["abap-mcp-capabilities"],
+    references: ["../../docs/adt-mcp-capabilities.md"],
+    skill: "sap-adt-mcp",
+  },
 ];
 
 function duplicates(values) {
@@ -313,7 +318,7 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  process.stdout.write(`Validated ${relative(repositoryRoot, configPath)}; RAP/classic prompt contracts, skill metadata, and local Markdown links are consistent.\n`);
+  process.stdout.write(`Validated ${relative(repositoryRoot, configPath)}; RAP/classic/MCP prompt contracts, skill metadata, and local Markdown links are consistent.\n`);
   if (values.fixtures) process.stdout.write("Fixture records match configured business-field constraints.\n");
   process.stdout.write("SAP activation, generated application builds, and live UI behavior were not tested by this check.\n");
 }
